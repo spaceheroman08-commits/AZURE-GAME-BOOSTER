@@ -1,0 +1,40 @@
+
+name: Build AZURE APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Extract project ZIP
+        run: |
+          mkdir -p project
+          unzip -o AZURE_V3_Redmi10C_Source.zip -d project
+          find project -name settings.gradle -print
+
+      - name: Build APK
+        run: |
+          cd project/AZURE_V3_Redmi10C
+          gradle --version
+          gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AZURE-V3-APK
+          path: project/AZURE_V3_Redmi10C/app/build/outputs/apk/debug/app-debug.apk
